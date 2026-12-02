@@ -115,7 +115,7 @@ if(!window.THREE){document.getElementById('load').textContent='تعذّر تحم
 const T=THREE,PI=Math.PI;
 const canvas=document.getElementById('c');
 const R=new T.WebGLRenderer({canvas,antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.9;
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.8;
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const ANI=R.capabilities.getMaxAnisotropy();
 const scene=new T.Scene();const cam=new T.PerspectiveCamera(38,1,.2,3000);
@@ -131,7 +131,7 @@ function noise(x,w,h,amp){const id=x.getImageData(0,0,w,h),d=id.data;for(let i=0
 function tex(c,srgb){const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=ANI;if(srgb)t.encoding=T.sRGBEncoding;return t;}
 function ground(base,amp,extra){const S=512,c=cv(S,S),x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,S,S);if(extra)extra(x,S);noise(x,S,S,amp);return tex(c,1);}
 function block(){ // painted concrete block: 0.4 x 0.2 courses, 4 x 4 m tile
- const S=1024,c=cv(S,S),x=c.getContext('2d');x.fillStyle='#d6cdbb';x.fillRect(0,0,S,S);
+ const S=1024,c=cv(S,S),x=c.getContext('2d');x.fillStyle='#cbbfa8';x.fillRect(0,0,S,S);
  const rh=S/20,bw=S/10;x.strokeStyle='rgba(120,105,80,.35)';x.lineWidth=2;
  for(let r=0;r<20;r++){x.beginPath();x.moveTo(0,r*rh);x.lineTo(S,r*rh);x.stroke();const o=(r%2)*bw/2;for(let k=0;k<=10;k++){x.beginPath();x.moveTo(k*bw+o,r*rh);x.lineTo(k*bw+o,(r+1)*rh);x.stroke();}}
  noise(x,S,S,12);return tex(c,1);}
@@ -149,7 +149,7 @@ const TX={block:block(),roof:ribs('#d9dddf',5),slat:slats(),
 const std=o=>new T.MeshStandardMaterial(o);
 const M={
  block:std({map:TX.block,roughness:.9}),
- plaster:std({color:0xe9e3d6,roughness:.9}),
+ plaster:std({color:0xddd5c4,roughness:.9}),
  plinth:std({color:0x6f6a62,roughness:.9}),
  conc:std({color:0xb7b2a8,roughness:.85}),
  firewall:std({map:TX.block,color:0xf0d9d2,roughness:.9}),
@@ -162,7 +162,7 @@ const M={
  paint:std({color:0xf4f4ef,roughness:.6}),yellow:std({color:0xf0c419,roughness:.6}),
  glass:std({color:0x9fc7d4,metalness:.1,roughness:.05,transparent:true,opacity:.4}),
  frame:std({color:0x2b2f33,metalness:.5,roughness:.4}),wood:std({color:0xb48a5e,roughness:.6}),
- nb:std({color:0xe6dfd2,roughness:.95}),nbRoof:std({color:0xc9c9c2,roughness:.8}),kerb:std({color:0xd8d5cd,roughness:.85}),
+ nb:std({color:0xc2b6a2,roughness:.95}),nbRoof:std({color:0x9c9a94,roughness:.8}),kerb:std({color:0xd8d5cd,roughness:.85}),
  red:std({color:0xc8261d,roughness:.45,metalness:.2}),redPipe:std({color:0xb3201a,roughness:.4,metalness:.3}),
  brass:std({color:0xc9a24a,metalness:.8,roughness:.3}),
  green:std({color:0x13804a,emissive:0x0d6b3b,emissiveIntensity:.6,roughness:.5}),
@@ -339,8 +339,8 @@ exitSign(1.2,2.55,BZ-.3,PI);exitSign(28.8,2.55,BZ-.3,PI);exitSign(.3,2.55,32,PI/
 exitSign(6.25,4.75,BZ-.3,PI);exitSign(23.75,4.75,BZ-.3,PI);
 for(const [x,z,r] of [[.3,6,PI/2],[.3,20,PI/2],[29.7,6,-PI/2],[29.7,20,-PI/2],[7.5,.3,0],[22.5,.3,0],[14.8,28,-PI/2],[15.2,28,PI/2]]){const b=mesh(new T.BoxGeometry(.4,.14,.1),M.el);b.position.set(x,3.2,z);b.rotation.y=r;L.add(b);}
 // escape routes (from drawing: far corner by the firewall to the corner exits) as glowing chevrons on the floor
-function route(pts){for(let i=0;i<pts.length-1;i++){const [x1,z1]=pts[i],[x2,z2]=pts[i+1],len=Math.hypot(x2-x1,z2-z1),n=Math.floor(len/1.4),ang=Math.atan2(z2-z1,x2-x1);
- for(let k=0;k<n;k++){const t=(k+.5)/n,s=new T.Shape();s.moveTo(-.3,-.35);s.lineTo(.15,0);s.lineTo(-.3,.35);s.lineTo(-.12,.35);s.lineTo(.33,0);s.lineTo(-.12,-.35);s.closePath();
+function route(pts){for(let i=0;i<pts.length-1;i++){const [x1,z1]=pts[i],[x2,z2]=pts[i+1],len=Math.hypot(x2-x1,z2-z1),n=Math.floor(len/1.8),ang=Math.atan2(z2-z1,x2-x1);
+ for(let k=0;k<n;k++){const t=(k+.5)/n,s=new T.Shape();s.moveTo(-.5,-.55);s.lineTo(.25,0);s.lineTo(-.5,.55);s.lineTo(-.2,.55);s.lineTo(.55,0);s.lineTo(-.2,-.55);s.closePath();
   const g=new T.ShapeGeometry(s);g.rotateX(-PI/2);const o=new T.Mesh(g,M.route.clone());o.rotation.y=-ang;o.position.set(x1+(x2-x1)*t,.17,z1+(z2-z1)*t);L.add(o);chev.push(o);}}}
 route([[14,1.2],[1.4,30.6],[1.2,BZ-.9]]);route([[16,1.2],[28.6,30.6],[28.8,BZ-.9]]);
 route([[13.6,1.2],[1.6,31.6],[.6,32]]);route([[16.4,1.2],[28.4,31.6],[29.4,32]]);
@@ -395,13 +395,13 @@ setSun(10);bakeEnv();
 
 /* ---------- views ---------- */
 const VIEWS={
- overview:{p:[62,40,82],t:[15,2,20],show:{walls:1,roof:1}},
- street:{p:[30,2.2,57],t:[15,4,38],show:{walls:1,roof:1}},
- inside:{p:[2.5,3.2,31],t:[13,3.6,4],show:{walls:1,roof:1}},
- sprk:{p:[-14,22,52],t:[15,4,18],show:{walls:0,roof:0,truss:1,sprk:1}},
- alarm:{p:[44,24,-14],t:[15,3,20],show:{walls:0,roof:0,alarm:1}},
- egress:{p:[15.2,92,20.6],t:[15.2,0,20.5],show:{walls:1,roof:0,life:1}},
- pumps:{p:[18,3.0,47.5],t:[12.3,1.2,41.2],show:{walls:1,roof:1,sprk:1}},
+ overview:{p:[62,40,82],t:[15,2,20],show:{walls:1,roof:1,truss:1,sprk:1,alarm:1}},
+ street:{p:[30,2.2,57],t:[15,4,38],show:{walls:1,roof:1,truss:1,sprk:1,alarm:1}},
+ inside:{p:[2.5,3.2,31],t:[13,3.6,4],show:{walls:1,roof:1,truss:1,sprk:1,alarm:1}},
+ sprk:{p:[-14,22,52],t:[15,4,18],show:{walls:0,roof:0,truss:1,sprk:1,alarm:0}},
+ alarm:{p:[44,24,-14],t:[15,3,20],show:{walls:0,roof:0,truss:1,sprk:0,alarm:1}},
+ egress:{p:[15.2,68,20.6],t:[15.2,0,20.5],show:{walls:1,roof:0,truss:0,sprk:0,alarm:0,life:1}},
+ pumps:{p:[18,3.0,47.5],t:[12.3,1.2,41.2],show:{walls:1,roof:1,truss:1,sprk:1}},
 };
 let tween=null;
 function go(k){const v=VIEWS[k];document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===k));
