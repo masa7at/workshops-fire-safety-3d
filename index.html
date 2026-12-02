@@ -115,7 +115,7 @@ if(!window.THREE){document.getElementById('load').textContent='تعذّر تحم
 const T=THREE,PI=Math.PI;
 const canvas=document.getElementById('c');
 const R=new T.WebGLRenderer({canvas,antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.8;
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.85;
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const ANI=R.capabilities.getMaxAnisotropy();
 const scene=new T.Scene();const cam=new T.PerspectiveCamera(38,1,.2,3000);
@@ -388,7 +388,7 @@ function bakeEnv(){paintEnv();if(envRT)envRT.dispose();envRT=pmrem.fromScene(env
 const lerpC=(a,b,t)=>new T.Color(a).lerp(new T.Color(b),t);
 function setSun(h){const a=(h-6)/12*PI,el=Math.sin(a);const dir=new T.Vector3(Math.cos(a),el*1.45+.05,.5*el+.12).normalize();
  sun.position.copy(dir).multiplyScalar(160);const t=Math.min(Math.max((dir.y-.05)/.5,0),1);
- sun.color.copy(lerpC(0xffa25e,0xfff4e2,t));sun.intensity=.5+1.7*t;hemi.intensity=.2+.2*t;
+ sun.color.copy(lerpC(0xffa25e,0xfff4e2,t));sun.intensity=.4+1.15*t;hemi.intensity=.18+.14*t;
  skyU.top.value.copy(lerpC(0x5d7fa8,0x3f7fc9,t));skyU.hor.value.copy(lerpC(0xf2c497,0xe9e1cf,t));skyU.sunC.value.copy(lerpC(0xffb070,0xfff2d8,t));skyU.sunDir.value.copy(dir);
  scene.fog.color.copy(skyU.hor.value);const hh=Math.floor(h),mm=Math.round((h-hh)*60);document.getElementById('hour').textContent=hh+':'+String(mm).padStart(2,'0');}
 setSun(10);bakeEnv();
