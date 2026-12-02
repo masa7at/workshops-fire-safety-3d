@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ورش صناعية ثلاثية الأبعاد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: هندسي واضح، لغة مخططات السلامة
+   IDEA: مجسم حي لمخططات الدفاع المدني: المبنى + أنظمة الحريق طبقات تُفتح وتُغلق
+   PICTURE: المشهد ثلاثي الأبعاد يملأ الشاشة
+   COLOUR and TYPE: جدران رملية فاتحة، أحمر الإطفاء، أخضر مسارات الهروب؛ IBM Plex Sans Arabic
+   LAYOUT: مشهد كامل، لوحة جانبية يميناً، شريط مشاهد أسفل */
+:root{color-scheme:light dark;--bg:light-dark(#f4efe6,#14130f);--panel:light-dark(rgba(250,247,241,.92),rgba(24,22,18,.9));--ink:light-dark(#1f1b14,#efe8db);--mute:light-dark(#6b6253,#a99f8d);--line:light-dark(rgba(60,50,30,.14),rgba(255,240,210,.12));--acc:#c8261d;--acc2:light-dark(#fdeceb,#3a1513)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:12.5px;font-weight:500;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.93);color:#1f1b14;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.lbl.dim{background:#1f1b14;color:#fff;font-weight:700}
+.lbl.fire{background:#c8261d;color:#fff}
+.lbl.safe{background:#13804a;color:#fff}
+#panel{position:fixed;top:14px;right:14px;width:320px;max-height:calc(100% - 100px);overflow:auto;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+h1{font-size:21px;line-height:1.25;margin:0 0 4px;font-weight:700;text-wrap:balance}
+.sub{color:var(--mute);font-size:13.5px;margin:0 0 14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:6px}
+.stats div{background:var(--panel);padding:8px 10px}
+.stats b{display:block;font-size:16.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats span{font-size:12.5px;color:var(--mute)}
+h2{font-size:14px;margin:14px 0 8px;font-weight:700}
+.tg{display:flex;flex-wrap:wrap;gap:6px}
+.tg button,.views button,#alarm,#pbtn{font:inherit;font-size:13.5px;min-height:40px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.tg button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc);color:light-dark(#9b1b14,#ffb4ae)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#alarm{width:100%;margin-top:8px;background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+#alarm[aria-pressed=true]{background:#1f1b14;border-color:#1f1b14}
+.row{display:flex;align-items:center;gap:10px}
+input[type=range]{flex:1;accent-color:var(--acc);height:32px}
+#hour{font-variant-numeric:tabular-nums;white-space:nowrap;width:52px;text-align:left}
+.sys{font-size:13px;margin:0;padding:0;list-style:none;border:1px solid var(--line);border-radius:10px}
+.sys li{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-top:1px solid var(--line)}
+.sys li:first-child{border-top:0}
+.sys li b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{font-size:12.5px;color:var(--mute);margin:14px 0 0;border-top:1px solid var(--line);padding-top:10px}
+.views{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:5px;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:13px;max-width:calc(100% - 28px);overflow-x:auto;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.views button{border:0;white-space:nowrap;flex:none}
+.views button.on{background:var(--ink);color:var(--bg)}
+#pbtn{display:none;position:fixed;top:12px;right:12px;background:var(--panel);backdrop-filter:blur(10px)}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);font-size:16px;transition:opacity .6s}
+#load.gone{opacity:0;pointer-events:none}
+@media(max-width:700px){#panel{top:auto;bottom:72px;right:10px;left:10px;width:auto;max-height:52%;display:none}#panel.open{display:block}#pbtn{display:block}.lbl{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#load{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+<button id="pbtn" aria-expanded="false">بيانات المشروع</button>
+<aside id="panel">
+ <h1>ورشتان صناعيتان — نموذج السلامة والحماية من الحريق</h1>
+ <p class="sub">الرياض · مبنى 30 × 40 م على شارع عرض 20 م · وفق كود الحماية من الحريق SBC 801</p>
+ <div class="stats">
+  <div><b>2 × 600 م²</b><span>ورشتان مفصولتان</span></div>
+  <div><b>32 شخص</b><span>الإشغال لكل ورشة (19 م²/شخص)</span></div>
+  <div><b>ساعتان</b><span>مقاومة الجدار الفاصل للحريق</span></div>
+  <div><b>80 رشاش</b><span>شبكة 3 × 4 م · K = 5.65</span></div>
+ </div>
+ <h2>معدات الإطفاء</h2>
+ <ul class="sys">
+  <li><span>مضخة كهربائية</span><b>500 GPM · 7 bar</b></li>
+  <li><span>مضخة ديزل</span><b>500 GPM · 7 bar</b></li>
+  <li><span>مضخة جوكي</span><b>50 GPM · 7 bar</b></li>
+  <li><span>خزان مياه الحريق</span><b>30,000 جالون</b></li>
+  <li><span>صمام الإنذار الرئيسي</span><b>Ø150 مم</b></li>
+ </ul>
+
+ <h2>الطبقات</h2>
+ <div class="tg" id="tg">
+  <button data-g="walls" aria-pressed="true">الجدران</button>
+  <button data-g="roof" aria-pressed="true">السقف</button>
+  <button data-g="truss" aria-pressed="true">الجمالونات</button>
+  <button data-g="sprk" aria-pressed="true">شبكة الرشاشات</button>
+  <button data-g="alarm" aria-pressed="true">نظام الإنذار</button>
+  <button data-g="life" aria-pressed="true">مخارج ومسارات الهروب</button>
+  <button data-g="nb" aria-pressed="true">القطع المجاورة</button>
+  <button data-g="labels" aria-pressed="true">التسميات</button>
+  <button data-g="spin" aria-pressed="false">دوران تلقائي</button>
+ </div>
+ <button id="alarm" aria-pressed="false">محاكاة إنذار الحريق</button>
+
+ <h2>وقت الشمس</h2>
+ <div class="row"><input id="sun" type="range" min="6.3" max="17.7" step="0.1" value="10" aria-label="ساعة الشمس"><span id="hour">10:00</span></div>
+
+ <p class="note">مبني من مخططات الدفاع المدني (V-01، 30-05-2023): نظام سلامة الأرواح، نظام الإطفاء بالرشاشات، ونظام إنذار الحريق للدور الأرضي. المخططات لا تذكر الارتفاعات، فافترضنا ارتفاع الحائط 6.00 م وقمة الجمالون 8.00 م، والخزان تحت الأرض بجوار غرفة المضخات.</p>
+</aside>
+<nav class="views" id="views">
+ <button data-v="overview" class="on">منظور عام</button>
+ <button data-v="street">الواجهة على الشارع</button>
+ <button data-v="inside">داخل الورشة</button>
+ <button data-v="sprk">شبكة الرشاشات</button>
+ <button data-v="alarm">نظام الإنذار</button>
+ <button data-v="egress">مسارات الإخلاء</button>
+ <button data-v="pumps">غرفة المضخات</button>
+</nav>
+<div id="load">جارٍ تحميل النموذج…</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+if(!window.THREE){document.getElementById('load').textContent='تعذّر تحميل مكتبة العرض ثلاثي الأبعاد.';throw new Error('no three');}
+const T=THREE,PI=Math.PI;
+const canvas=document.getElementById('c');
+const R=new T.WebGLRenderer({canvas,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.9;
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const ANI=R.capabilities.getMaxAnisotropy();
+const scene=new T.Scene();const cam=new T.PerspectiveCamera(38,1,.2,3000);
+const ctl=new T.OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.maxPolarAngle=PI*.495;ctl.minDistance=1.5;ctl.maxDistance=300;
+const root=new T.Group();root.position.set(-15,0,-20);scene.add(root);
+const G={};['env','site','walls','roof','truss','sprk','alarm','life','nb','labels','inner'].forEach(k=>{G[k]=new T.Group();root.add(G[k]);});
+const V=(x,y,z)=>new T.Vector3(x-15,y,z-20);
+
+/* ---------- textures ---------- */
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function noise(x,w,h,amp){const id=x.getImageData(0,0,w,h),d=id.data;for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*amp;d[i]+=n;d[i+1]+=n;d[i+2]+=n;}x.putImageData(id,0,0);}
+function tex(c,srgb){const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=ANI;if(srgb)t.encoding=T.sRGBEncoding;return t;}
+function ground(base,amp,extra){const S=512,c=cv(S,S),x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,S,S);if(extra)extra(x,S);noise(x,S,S,amp);return tex(c,1);}
+function block(){ // painted concrete block: 0.4 x 0.2 courses, 4 x 4 m tile
+ const S=1024,c=cv(S,S),x=c.getContext('2d');x.fillStyle='#d6cdbb';x.fillRect(0,0,S,S);
+ const rh=S/20,bw=S/10;x.strokeStyle='rgba(120,105,80,.35)';x.lineWidth=2;
+ for(let r=0;r<20;r++){x.beginPath();x.moveTo(0,r*rh);x.lineTo(S,r*rh);x.stroke();const o=(r%2)*bw/2;for(let k=0;k<=10;k++){x.beginPath();x.moveTo(k*bw+o,r*rh);x.lineTo(k*bw+o,(r+1)*rh);x.stroke();}}
+ noise(x,S,S,12);return tex(c,1);}
+function ribs(col,n){const L=512,c=cv(L,16),x=c.getContext('2d'),g=x.createLinearGradient(0,0,L,0);
+ for(let i=0;i<n;i++){const a=i/n,s=1/n;g.addColorStop(a,'#6a6f73');g.addColorStop(a+s*.12,'#f4f6f7');g.addColorStop(a+s*.3,'#dfe3e5');g.addColorStop(a+s*.42,'#9aa0a4');g.addColorStop(a+s*.55,col);g.addColorStop(a+s*.97,col);}
+ x.fillStyle=g;x.fillRect(0,0,L,16);return tex(c,1);}
+function slats(){const c=cv(16,256),x=c.getContext('2d');for(let i=0;i<8;i++){const g=x.createLinearGradient(0,i*32,0,i*32+32);g.addColorStop(0,'#8f969b');g.addColorStop(.2,'#e3e7ea');g.addColorStop(.8,'#b9bfc3');g.addColorStop(1,'#6d7377');x.fillStyle=g;x.fillRect(0,i*32,16,32);}return tex(c,1);}
+const TX={block:block(),roof:ribs('#d9dddf',5),slat:slats(),
+ asph:ground('#45474a',26,(x,S)=>{for(let i=0;i<2600;i++){x.fillStyle=`rgba(${Math.random()<.5?'200,200,200':'20,20,20'},${rnd(.1,.35)})`;x.fillRect(rnd(0,S),rnd(0,S),2,2);}}),
+ sand:ground('#c4a374',30,(x,S)=>{for(let i=0;i<900;i++){x.fillStyle=`rgba(${rnd(120,170)|0},${rnd(100,130)|0},80,.35)`;x.beginPath();x.arc(rnd(0,S),rnd(0,S),rnd(1,3),0,7);x.fill();}}),
+ floor:ground('#bdbcb6',12,(x,S)=>{x.strokeStyle='rgba(60,60,60,.45)';x.lineWidth=2;x.strokeRect(0,0,S,S);for(let i=0;i<40;i++){x.fillStyle='rgba(0,0,0,.035)';x.beginPath();x.arc(rnd(0,S),rnd(0,S),rnd(10,60),0,7);x.fill();}}),
+ side:ground('#b9b2a5',14,(x,S)=>{x.strokeStyle='rgba(70,60,50,.5)';x.lineWidth=3;for(let i=0;i<=S;i+=S/4){x.beginPath();x.moveTo(i,0);x.lineTo(i,S);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(S,i);x.stroke();}}),
+ tile:ground('#d9d6cf',8,(x,S)=>{x.strokeStyle='rgba(90,90,90,.35)';x.lineWidth=2;for(let i=0;i<=S;i+=S/8){x.beginPath();x.moveTo(i,0);x.lineTo(i,S);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(S,i);x.stroke();}}),
+};
+const std=o=>new T.MeshStandardMaterial(o);
+const M={
+ block:std({map:TX.block,roughness:.9}),
+ plaster:std({color:0xe9e3d6,roughness:.9}),
+ plinth:std({color:0x6f6a62,roughness:.9}),
+ conc:std({color:0xb7b2a8,roughness:.85}),
+ firewall:std({map:TX.block,color:0xf0d9d2,roughness:.9}),
+ roof:std({map:TX.roof,bumpMap:TX.roof,bumpScale:.03,metalness:.35,roughness:.42}),
+ slat:std({map:TX.slat,metalness:.4,roughness:.4}),
+ steel:std({color:0x6e7f8c,metalness:.55,roughness:.45}),
+ steelDark:std({color:0x3c4348,metalness:.5,roughness:.5}),
+ asph:std({map:TX.asph,roughness:.95}),sand:std({map:TX.sand,roughness:1}),floor:std({map:TX.floor,roughness:.55,metalness:.05}),
+ side:std({map:TX.side,roughness:.92}),tile:std({map:TX.tile,roughness:.5}),
+ paint:std({color:0xf4f4ef,roughness:.6}),yellow:std({color:0xf0c419,roughness:.6}),
+ glass:std({color:0x9fc7d4,metalness:.1,roughness:.05,transparent:true,opacity:.4}),
+ frame:std({color:0x2b2f33,metalness:.5,roughness:.4}),wood:std({color:0xb48a5e,roughness:.6}),
+ nb:std({color:0xe6dfd2,roughness:.95}),nbRoof:std({color:0xc9c9c2,roughness:.8}),kerb:std({color:0xd8d5cd,roughness:.85}),
+ red:std({color:0xc8261d,roughness:.45,metalness:.2}),redPipe:std({color:0xb3201a,roughness:.4,metalness:.3}),
+ brass:std({color:0xc9a24a,metalness:.8,roughness:.3}),
+ green:std({color:0x13804a,emissive:0x0d6b3b,emissiveIntensity:.6,roughness:.5}),
+ route:std({color:0x18a35c,emissive:0x0f8a4a,emissiveIntensity:.5,roughness:.6}),
+ white:std({color:0xf7f7f4,roughness:.5}),
+ strobe:std({color:0xff3b30,emissive:0xff1a10,emissiveIntensity:.15,roughness:.4}),
+ el:std({color:0xf2f2ee,emissive:0xfff3d6,emissiveIntensity:.25,roughness:.5}),
+ lamp:std({color:0xffffff,emissive:0xfff3d6,emissiveIntensity:1.1}),
+ tank:std({color:0x7b8288,metalness:.4,roughness:.5}),
+ dark:std({color:0x1d1f21,roughness:.6}),trunk:std({color:0x8a6a48,roughness:1}),frond:std({color:0x4f6e2a,side:T.DoubleSide,roughness:.75}),
+};
+Object.values(M).forEach(m=>{m.envMapIntensity=m===M.glass?1.2:.5;});
+// sign texture helpers
+function signTex(text,bg,fg,w=512,h=128,size=64){const c=cv(w,h),x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle=fg;x.font=`700 ${size}px "IBM Plex Sans Arabic",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(text,w/2,h/2+4);const t=tex(c,1);return t;}
+M.exitSign=std({map:signTex('EXIT  خروج','#13804a','#fff'),emissive:0xffffff,emissiveMap:signTex('EXIT  خروج','#13804a','#fff'),emissiveIntensity:.55});
+M.assembly=std({map:signTex('نقطة التجمع','#13804a','#fff',512,256,72),roughness:.5});
+M.fdcSign=std({map:signTex('F.D.C','#c8261d','#fff',256,96,56),roughness:.5});
+
+/* ---------- helpers ---------- */
+function worldUV(g,s){const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;
+ for(let i=0;i<p.count;i++){const ax=Math.abs(n.getX(i)),ay=Math.abs(n.getY(i)),az=Math.abs(n.getZ(i));let u,v;
+  if(ax>=ay&&ax>=az){u=p.getZ(i);v=p.getY(i);}else if(az>=ay){u=p.getX(i);v=p.getY(i);}else{u=p.getX(i);v=p.getZ(i);}
+  uv.setXY(i,u/s[0],v/s[1]);}uv.needsUpdate=true;return g;}
+const UVS={block:[4,4],firewall:[4,4],roof:[1,1],slat:[1,1],asph:[6,6],sand:[14,14],floor:[6,6],side:[2,2],tile:[4,4]};
+const keyOf=m=>Object.keys(M).find(k=>M[k]===m);
+function mesh(g,m,sh=true){const o=new T.Mesh(g,m);o.castShadow=sh;o.receiveShadow=true;return o;}
+function box(grp,x0,y0,z0,x1,y1,z1,m,tag){const g=new T.BoxGeometry(x1-x0,y1-y0,z1-z0);g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
+ if(UVS[keyOf(m)])worldUV(g,UVS[keyOf(m)]);const o=mesh(g,m);if(tag)o.userData[tag]=1;grp.add(o);return o;}
+function flat(grp,x0,z0,x1,z1,y,m){const o=box(grp,x0,y-.02,z0,x1,y,z1,m);o.castShadow=false;return o;}
+function line(grp,x1,z1,x2,z2,w,y,m){const L=Math.hypot(x2-x1,z2-z1),o=mesh(new T.BoxGeometry(L,.012,w),m||M.paint,false);o.position.set((x1+x2)/2,y,(z1+z2)/2);o.rotation.y=-Math.atan2(z2-z1,x2-x1);grp.add(o);return o;}
+function rod(grp,a,b,r,m,seg=8){const L=a.distanceTo(b),g=new T.CylinderGeometry(r,r,L,seg);g.translate(0,L/2,0);g.rotateX(PI/2);const o=mesh(g,m);o.position.copy(a);o.lookAt(b);grp.add(o);return o;}
+function bar(grp,a,b,s,m){const L=a.distanceTo(b),g=new T.BoxGeometry(s,s,L);g.translate(0,0,L/2);const o=mesh(g,m);o.position.copy(a);o.lookAt(b);grp.add(o);return o;}
+function prism(grp,pts,x0,x1,m){const s=new T.Shape();pts.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));s.closePath();
+ const g=new T.ExtrudeGeometry(s,{depth:x1-x0,bevelEnabled:false});g.translate(0,0,x0);g.computeVertexNormals(); // shape in (x,y), extruded along z
+ if(UVS[keyOf(m)])worldUV(g,UVS[keyOf(m)]);const o=mesh(g,m);grp.add(o);return o;}
+const P3=(x,y,z)=>new T.Vector3(x,y,z);
+
+/* ---------- dimensions & assumptions ---------- */
+const BX=30,BZ=40,WT=.25,EAVE=6.0,RISE=2.0,FW=15,FWTOP=EAVE+.85;
+const spans=[[0,15],[15,30]];
+const yRoof=x=>{const [a,b]=x<FW?spans[0]:spans[1],c=(a+b)/2;return EAVE+RISE*(1-Math.abs(x-c)/((b-a)/2));};
+const OB=[[11,15],[15,19]],OZ0=33,OH=3.2; // office/services blocks
+const doors=[[3.75,8.75],[21.25,26.25]];   // rolling doors 5.0 x 4.5 on the street facade
+
+/* ---------- environment ---------- */
+box(G.env,-180,-.06,-180,220,-.01,220,M.sand).castShadow=false;
+flat(G.env,-120,40,150,44,.15,M.side);box(G.env,-120,0,43.85,150,.15,44,M.kerb);
+flat(G.env,-120,44,150,58,.02,M.asph);
+flat(G.env,-120,58,150,60,.15,M.side);
+for(let x=-118;x<150;x+=8)line(G.env,x,51,x+4,51,.15,.035);
+// palms on the far sidewalk
+function palm(x,z,h){const g=new T.Group();const t=mesh(new T.CylinderGeometry(.2,.3,h,9),M.trunk);t.position.y=h/2;g.add(t);
+ const fp=[];const add=(a,b,c)=>fp.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z);
+ for(let i=0;i<18;i++){const ang=i*PI/9+rnd(-.1,.1),tilt=i%2?rnd(.25,.7):rnd(-.1,.3),L=rnd(3,3.8);
+  const dir=P3(Math.cos(ang),0,Math.sin(ang)),side=P3(-dir.z,0,dir.x);const pt=k=>{const s=k/12*L;return P3(dir.x*s,h+tilt*s-.16*s*s+.2,dir.z*s);};
+  for(let j=0;j<12;j++){const a=pt(j),b=pt(j+1),w=.55*Math.sin(PI*(j+.5)/12)+.08;
+   for(const sg of [-1,1]){const tip=a.clone().add(b).multiplyScalar(.5).addScaledVector(side,sg*w).addScaledVector(dir,.18);tip.y-=.12*w;add(a,b,tip);}}}
+ const fg=new T.BufferGeometry();fg.setAttribute('position',new T.Float32BufferAttribute(fp,3));fg.computeVertexNormals();g.add(mesh(fg,M.frond));g.position.set(x,.15,z);G.env.add(g);}
+for(let x=-40;x<80;x+=12)palm(x,59,rnd(5.5,7));
+
+/* ---------- site & floor ---------- */
+box(G.inner,0,0,0,BX,.15,BZ,M.floor);
+
+/* ---------- walls (concrete block on concrete frame) ---------- */
+const W=G.walls;
+// north wall
+box(W,0,0,0,BX,EAVE,WT,M.block);
+// west & east walls with side exit doors near the south (z 31.4-32.6)
+for(const [x0,x1] of [[0,WT],[BX-WT,BX]]){box(W,x0,0,WT,x1,EAVE,31.3,M.block);box(W,x0,0,32.7,x1,EAVE,BZ-WT,M.block);box(W,x0,2.3,31.3,x1,EAVE,32.7,M.block);
+ box(W,x0+.08,0,31.35,x1-.08,2.25,32.65,M.red,'door');}
+// gables (block) on north and south
+for(const [a,b] of spans){const c=(a+b)/2;
+ prism(W,[[a,EAVE],[c,EAVE+RISE],[b,EAVE]],0,WT,M.block);
+ prism(W,[[a,EAVE],[c,EAVE+RISE],[b,EAVE]],BZ-WT,BZ,M.block);}
+// south (street) facade with rolling doors, personnel exits at outer corners, office windows
+{const z0=BZ-WT,z1=BZ;const open=[[0.6,1.8,0,2.3],[doors[0][0],doors[0][1],0,4.5],[12.2,13.8,1.1,2.3],[16.2,17.8,1.1,2.3],[doors[1][0],doors[1][1],0,4.5],[28.2,29.4,0,2.3]];
+ // build wall as vertical strips between openings + lintels/sills
+ let x=0;const xs=[...open].sort((a,b)=>a[0]-b[0]);
+ for(const [a,b,y0,y1] of xs){if(a>x)box(W,x,0,z0,a,EAVE,z1,M.block);if(y0>0)box(W,a,0,z0,b,y0,z1,M.block);box(W,a,y1,z0,b,EAVE,z1,M.block);x=b;}
+ if(x<BX)box(W,x,0,z0,BX,EAVE,z1,M.block);
+ box(W,-.02,0,BZ-.02,BX+.02,.45,BZ+.03,M.plinth);
+ // rolling shutters + sign bands
+ for(const [a,b] of doors){const g=worldUV(new T.BoxGeometry(b-a,4.5,.08),[1,.5]);g.translate((a+b)/2,2.25,BZ-.14);G.walls.add(mesh(g,M.slat));
+  box(W,a-.15,4.5,BZ,b+.15,4.62,BZ+.06,M.frame);box(W,a-.15,0,BZ,a,4.62,BZ+.06,M.frame);box(W,b,0,BZ,b+.15,4.62,BZ+.06,M.frame);
+  box(W,a-.3,4.9,BZ,b+.3,5.7,BZ+.12,M.plaster);}
+ // personnel exit doors (fire doors) + office windows
+ for(const [a,b] of [[.6,1.8],[28.2,29.4]]){box(W,a,0,BZ-.16,b,2.3,BZ-.1,M.red,'door');}
+ for(const [a,b] of [[12.2,13.8],[16.2,17.8]]){box(W,a,1.1,BZ-.14,b,2.3,BZ-.1,M.glass).castShadow=false;box(W,a,1.08,BZ-.2,b,1.14,BZ+.05,M.frame);box(W,(a+b)/2-.03,1.1,BZ-.16,(a+b)/2+.03,2.3,BZ-.08,M.frame);}}
+// eaves gutters & downpipes
+for(const x of [0,BX])box(W,x<1?-.25:BX,EAVE-.2,-.1,x<1?0:BX+.25,EAVE+.05,BZ+.1,M.plaster);
+for(const z of [.4,BZ-.4])for(const x of [-.12,BX+.12])rod(W,P3(x,.2,z),P3(x,EAVE-.1,z),.06,M.kerb);
+// firewall: 2-hour rated, rising 0.85 m above the roof valley (drawing: not less than 76 cm)
+box(W,FW-.15,0,0,FW+.15,FWTOP,BZ,M.firewall).userData.fw=1;box(W,FW-.2,FWTOP,-.05,FW+.2,FWTOP+.08,BZ+.05,M.kerb);
+// concrete columns every 5 m (frame behind the block walls)
+for(let z=0;z<=BZ;z+=5){const zz=Math.min(Math.max(z,.25),BZ-.45);for(const x of [WT,BX-WT-.4]){box(G.inner,x,0,zz,x+.4,EAVE,zz+.4,M.conc);}}
+// office / services blocks (2-hour separation, concrete slab)
+for(const [a,b] of OB){const outer=a<FW?a:b,inner=a<FW?b:a,sg=a<FW?1:-1;
+ box(G.inner,Math.min(outer,outer+sg*.2),0,OZ0,Math.max(outer,outer+sg*.2),OH,BZ-WT,M.plaster); // side wall facing workshop
+ box(G.inner,a,0,OZ0,b,OH,OZ0+.2,M.plaster);                                            // back wall
+ box(G.inner,a,OH,OZ0,b,OH+.25,BZ-WT,M.conc);                                            // slab
+ for(const z of [34.8,36.6])box(G.inner,Math.min(outer,inner),0,z,Math.max(outer,inner),OH,z+.12,M.plaster); // partitions WC|buffet|office
+ flat(G.inner,a,OZ0,b,BZ-WT,.17,M.tile);
+ for(const z of [35.3,38.0]){box(G.inner,outer-sg*.02-(sg>0?0:.06),0,z,outer-sg*.02+(sg>0?.06:0),2.1,z+.9,M.wood);}
+ box(G.inner,(a+b)/2-.8,0,37.6,(a+b)/2+.8,.75,38.4,M.wood);
+}
+// workshop high-bay lights
+for(const xc of [3.75,11.25,18.75,26.25])for(let z=4;z<32;z+=7){box(G.inner,xc-.3,EAVE-.35,z-.3,xc+.3,EAVE-.27,z+.3,M.lamp).castShadow=false;}
+
+/* ---------- roof & trusses ---------- */
+for(const [a,b] of spans){const c=(a+b)/2,sl=Math.atan2(RISE,c-a),L=Math.hypot(c-a,RISE);
+ for(const s of [-1,1]){
+  const o=mesh(new T.BoxGeometry(L+.3,.05,BZ+.3),M.roof);worldUV(o.geometry,[1,1]);const uv=o.geometry.attributes.uv,p=o.geometry.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,p.getZ(i),p.getX(i));
+  o.rotation.z=s<0?sl:-sl;o.position.set(s<0?(a+c)/2-.07:(c+b)/2+.07,EAVE+RISE/2+.06,BZ/2);G.roof.add(o);}
+ const rc=mesh(new T.BoxGeometry(.32,.32,BZ+.3),M.roof);rc.rotation.z=PI/4;rc.position.set(c,EAVE+RISE+.06,BZ/2);G.roof.add(rc);}
+// steel trusses (span 15 m, spacing 5 m) + purlins
+for(const [a,b] of spans){const c=(a+b)/2,yb=EAVE-.05;
+ for(let z=5;z<BZ;z+=5){const tp=x=>P3(x,yRoof(x)-.12,z),bp=x=>P3(x,yb,z);
+  bar(G.truss,tp(a+.3),tp(c),.14,M.steel);bar(G.truss,tp(c),tp(b-.3),.14,M.steel);bar(G.truss,bp(a+.3),bp(b-.3),.12,M.steel);
+  for(const x of [a+(c-a)/2,c,c+(b-c)/2])bar(G.truss,bp(x),tp(x),.08,M.steel);
+  bar(G.truss,bp(a+(c-a)/2),tp(c),.08,M.steel);bar(G.truss,bp(c+(b-c)/2),tp(c),.08,M.steel);
+  bar(G.truss,bp(a+.3),tp(a+(c-a)/2),.08,M.steel);bar(G.truss,bp(b-.3),tp(c+(b-c)/2),.08,M.steel);}
+ for(let k=0;k<=6;k++)for(const s of [-1,1]){const x=s<0?a+.4+k*(c-a-.4)/6:b-.4-k*(b-c-.4)/6;const y=yRoof(x)-.02;
+  box(G.truss,x-.05,y-.18,.25,x+.05,y,BZ-.25,M.steelDark);}}
+
+/* ---------- fire sprinkler system ---------- */
+const S=G.sprk,PY=EAVE-.55;
+// pump room (front, next to the street) + underground tank access
+box(G.site,9.6,0,BZ,15.0,.17,42.4,M.conc);
+box(S,9.6,0,BZ,9.8,2.6,42.4,M.block);box(S,14.8,0,BZ,15,2.6,42.4,M.block);box(S,9.5,2.6,BZ,15.1,2.75,42.5,M.conc);
+for(let x=9.85;x<14.75;x+=.12)box(S,x,.25,42.25,x+.04,2.55,42.3,M.frame);box(S,9.8,2.45,42.2,14.8,2.6,42.35,M.frame);
+const pump=(x,z,r,len,col)=>{const g=new T.Group();const body=mesh(new T.CylinderGeometry(r,r,len,16),col);body.rotation.z=PI/2;body.position.set(len/2,r+.25,0);g.add(body);
+ const mot=mesh(new T.CylinderGeometry(r*.8,r*.8,len*.7,16),M.steelDark);mot.rotation.z=PI/2;mot.position.set(len+len*.35,r+.25,0);g.add(mot);
+ const base=mesh(new T.BoxGeometry(len*1.8,.2,r*2.2),M.steelDark);base.position.set(len*.85,.1,0);g.add(base);g.position.set(x,.17,z);S.add(g);return g;};
+pump(10.1,40.6,.26,.8,M.red);pump(10.1,41.35,.26,.8,M.red);pump(10.2,41.95,.13,.5,M.red);
+rod(S,P3(12.2,.6,40.5),P3(12.2,.6,42.05),.08,M.redPipe);rod(S,P3(12.2,.6,41.3),P3(14.5,.6,41.3),.09,M.redPipe);
+rod(S,P3(14.5,.6,41.3),P3(14.5,.6,BZ-.6),.09,M.redPipe);
+const acv=mesh(new T.SphereGeometry(.2,12,8),M.red);acv.position.set(14.5,1.4,BZ-.6);S.add(acv);
+rod(S,P3(14.5,.6,BZ-.6),P3(14.5,PY,BZ-.6),.09,M.redPipe);
+rod(S,P3(14.5,PY,BZ-.6),P3(15.5,PY,BZ-.6),.07,M.redPipe);
+{const f=mesh(new T.BoxGeometry(.5,.35,.15),M.red);f.position.set(14.3,.9,42.45);S.add(f);for(const dx of [-.12,.12]){rod(S,P3(14.3+dx,.9,42.5),P3(14.3+dx,.9,42.75),.06,M.brass);}
+ const sg=new T.Mesh(new T.PlaneGeometry(.8,.3),M.fdcSign);sg.position.set(14.3,1.45,42.36);S.add(sg);}
+// tank manholes
+for(const x of [10.5,13.5]){const m=mesh(new T.CylinderGeometry(.35,.35,.04,20),M.steelDark,false);m.position.set(x,.17,43.2);S.add(m);}
+// mains along the firewall + branch lines every 4 m, heads every 3 m
+const heads=[];
+for(const [mx,dir] of [[14.5,-1],[15.5,1]]){
+ rod(S,P3(mx,PY,BZ-.6),P3(mx,PY,1.2),.07,M.redPipe);
+ for(let z=2.5;z<32;z+=4){rod(S,P3(mx,PY,z),P3(mx+dir*13.6,PY,z),.03,M.redPipe,6);
+  for(let k=0;k<5;k++){const x=mx+dir*(1.5+k*3);heads.push([x,z]);
+   rod(S,P3(x,PY,z),P3(x,PY+.12,z),.015,M.brass,6);const d=mesh(new T.CylinderGeometry(.04,.04,.01,10),M.brass);d.position.set(x,PY+.15,z);S.add(d);}}
+ // pendent heads in office block
+ for(const z of [34,35.7,38])rod(S,P3(mx+dir*2,OH-.05,z),P3(mx+dir*2,OH-.2,z),.02,M.brass,6);
+}
+// hose stations and extinguishers
+const cab=(x,z,face)=>{const o=box(S,x-(face==='x'?.12:.4),1,z-(face==='x'?.4:.12),x+(face==='x'?.12:.4),1.9,z+(face==='x'?.4:.12),M.red);return o;};
+cab(WT+.12,16,'x');cab(BX-WT-.12,16,'x');cab(FW-.27,24,'x');cab(FW+.27,24,'x');
+const ext=(x,z)=>{const g=new T.Group();const b=mesh(new T.CylinderGeometry(.09,.09,.55,12),M.red);b.position.y=.6;g.add(b);const h=mesh(new T.CylinderGeometry(.04,.05,.12,8),M.dark);h.position.y=.94;g.add(h);g.position.set(x,.15,z);S.add(g);};
+for(const [x,z] of [[.5,22],[.5,36.6],[29.5,22],[29.5,36.6],[14.6,2],[15.4,2],[10.7,37],[19.3,37]])ext(x,z);
+
+/* ---------- fire alarm ---------- */
+const A=G.alarm,strobes=[];
+for(const xc of [4,11,19,26])for(let z=3;z<32;z+=4.5){const d=mesh(new T.CylinderGeometry(.09,.11,.07,14),M.white);d.position.set(xc,EAVE-.12,z);A.add(d);}
+const mcp=(x,z,rotY)=>{const g=new T.Group();g.add(mesh(new T.BoxGeometry(.12,.12,.05),M.red));const s=mesh(new T.BoxGeometry(.18,.12,.1),M.strobe);s.position.y=.6;g.add(s);strobes.push(s);
+ const bell=mesh(new T.CylinderGeometry(.1,.1,.06,16),M.red);bell.rotation.x=PI/2;bell.position.y=.35;g.add(bell);g.position.set(x,1.4,z);g.rotation.y=rotY;A.add(g);};
+mcp(.3,30.6,PI/2);mcp(29.7,30.6,-PI/2);mcp(2.3,BZ-.3,PI);mcp(27.7,BZ-.3,PI);mcp(10.8,33.6,PI/2);mcp(19.2,33.6,-PI/2);
+for(const [x,z,r] of [[.3,12,PI/2],[29.7,12,-PI/2],[14.8,12,-PI/2],[15.2,12,PI/2]])mcp(x,z,r);
+box(A,14.4,1.2,BZ-.42,15.6,2.0,BZ-.27,M.white); // FACP on the front firewall end
+{const s=mesh(new T.BoxGeometry(.9,.25,.05),M.strobe);s.position.set(15,2.15,BZ-.3);A.add(s);strobes.push(s);}
+
+/* ---------- life safety: exits, emergency lights, escape routes ---------- */
+const L=G.life,chev=[];
+const exitSign=(x,y,z,ry)=>{const p=new T.Mesh(new T.PlaneGeometry(.9,.25),M.exitSign);p.position.set(x,y,z);p.rotation.y=ry;L.add(p);};
+exitSign(1.2,2.55,BZ-.3,PI);exitSign(28.8,2.55,BZ-.3,PI);exitSign(.3,2.55,32,PI/2);exitSign(29.7,2.55,32,-PI/2);
+exitSign(6.25,4.75,BZ-.3,PI);exitSign(23.75,4.75,BZ-.3,PI);
+for(const [x,z,r] of [[.3,6,PI/2],[.3,20,PI/2],[29.7,6,-PI/2],[29.7,20,-PI/2],[7.5,.3,0],[22.5,.3,0],[14.8,28,-PI/2],[15.2,28,PI/2]]){const b=mesh(new T.BoxGeometry(.4,.14,.1),M.el);b.position.set(x,3.2,z);b.rotation.y=r;L.add(b);}
+// escape routes (from drawing: far corner by the firewall to the corner exits) as glowing chevrons on the floor
+function route(pts){for(let i=0;i<pts.length-1;i++){const [x1,z1]=pts[i],[x2,z2]=pts[i+1],len=Math.hypot(x2-x1,z2-z1),n=Math.floor(len/1.4),ang=Math.atan2(z2-z1,x2-x1);
+ for(let k=0;k<n;k++){const t=(k+.5)/n,s=new T.Shape();s.moveTo(-.3,-.35);s.lineTo(.15,0);s.lineTo(-.3,.35);s.lineTo(-.12,.35);s.lineTo(.33,0);s.lineTo(-.12,-.35);s.closePath();
+  const g=new T.ShapeGeometry(s);g.rotateX(-PI/2);const o=new T.Mesh(g,M.route.clone());o.rotation.y=-ang;o.position.set(x1+(x2-x1)*t,.17,z1+(z2-z1)*t);L.add(o);chev.push(o);}}}
+route([[14,1.2],[1.4,30.6],[1.2,BZ-.9]]);route([[16,1.2],[28.6,30.6],[28.8,BZ-.9]]);
+route([[13.6,1.2],[1.6,31.6],[.6,32]]);route([[16.4,1.2],[28.4,31.6],[29.4,32]]);
+// assembly point on the opposite sidewalk
+{const p=mesh(new T.CylinderGeometry(.05,.05,2.2,8),M.steelDark);p.position.set(3,1.25,59);L.add(p);const s=new T.Mesh(new T.PlaneGeometry(1.2,.6),M.assembly);s.position.set(3,2.2,58.96);s.rotation.y=PI;L.add(s);
+ const s2=s.clone();s2.rotation.y=0;s2.position.z=59.04;L.add(s2);}
+
+/* ---------- neighbours (plots 212, 215, 216) ---------- */
+const nb=(x0,z0,x1,z1,h)=>{box(G.nb,x0,0,z0,x1,h,z1,M.nb);box(G.nb,x0-.05,h,z0-.05,x1+.05,h+.12,z1+.05,M.nbRoof);};
+nb(-30,2,-1,38,7);nb(31,2,60,38,6.5);nb(0,-32,30,-1,7.5);nb(-28,-30,-2,-1,5);nb(32,-30,58,-1,6);
+
+/* ---------- labels & dimensions ---------- */
+const dimM=new T.LineBasicMaterial({color:0x1f1b14});
+function dim(a,b){G.labels.add(new T.Line(new T.BufferGeometry().setFromPoints([a,b]),dimM));const n=new T.Vector3().subVectors(b,a).normalize(),t=new T.Vector3(-n.z,0,n.x).multiplyScalar(.6);
+ for(const p of [a,b])G.labels.add(new T.Line(new T.BufferGeometry().setFromPoints([p.clone().add(t),p.clone().sub(t)]),dimM));}
+dim(P3(0,8.9,-1.2),P3(BX,8.9,-1.2));dim(P3(-1.2,.2,0),P3(-1.2,.2,BZ));dim(P3(.25,8.9,-2.4),P3(FW,8.9,-2.4));
+const LB=[['dim','30.00 م',[15,8.9,-1.2]],['dim','40.00 م',[-1.2,.2,20]],['dim','14.70 م',[7.5,8.9,-2.4]],
+ ['','ورشة 1 · 600 م² · 32 شخص',[7.5,3.2,16]],['','ورشة 2 · 600 م² · 32 شخص',[22.5,3.2,16]],
+ ['fire','جدار فاصل مقاوم للحريق ساعتين',[15,FWTOP+.5,8]],['','مكتب · بوفيه · دورات',[13,OH+.7,36]],['','مكتب · بوفيه · دورات',[17,OH+.7,36]],
+ ['fire','غرفة مضخات الحريق',[12.3,3.3,41.2]],['fire','وصلة الدفاع المدني F.D.C',[14.3,1.9,42.8]],['fire','خزان 30,000 جالون (تحت الأرض)',[12,.6,43.2]],
+ ['safe','نقطة التجمع',[3,3.1,59]],['safe','مخرج طوارئ',[1.2,3,BZ+.2]],['safe','مخرج طوارئ',[28.8,3,BZ+.2]],
+ ['','شارع عرض 20 م',[40,.4,51]],['','قطعة 212',[-15,7.8,20]],['','قطعة 216',[45,7.3,20]],['','قطعة 215',[15,8.3,-16]],
+];
+const lblBox=document.getElementById('labels');
+const labels=LB.map(([c,t,p])=>{const d=document.createElement('div');d.className='lbl'+(c?' '+c:'');d.textContent=t;lblBox.appendChild(d);return{d,p:V(...p),cls:c};});
+
+/* ---------- sky, lights, environment map ---------- */
+const skyU={top:{value:new T.Color()},hor:{value:new T.Color()},sunC:{value:new T.Color()},sunDir:{value:new T.Vector3()}};
+const skyMat=new T.ShaderMaterial({uniforms:skyU,side:T.BackSide,depthWrite:false,fog:false,
+ vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*w;}',
+ fragmentShader:'uniform vec3 top,hor,sunC,sunDir;varying vec3 vW;void main(){vec3 d=normalize(vW);float h=max(d.y,0.);vec3 c=mix(hor,top,pow(h+1e-4,.5));float s=max(dot(d,normalize(sunDir)),0.);c+=sunC*(pow(s+1e-4,600.)*1.5+pow(s+1e-4,12.)*.22);if(d.y<0.)c=mix(hor,hor*.85,min(-d.y*4.,1.));gl_FragColor=vec4(c,1.);}'});
+const sky=new T.Mesh(new T.SphereGeometry(1500,32,16),skyMat);scene.add(sky);
+const hemi=new T.HemisphereLight(0xdfe9f5,0xb89a6e,.4);scene.add(hemi);
+const sun=new T.DirectionalLight(0xffffff,2);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
+Object.assign(sun.shadow.camera,{left:-50,right:50,top:50,bottom:-50,near:1,far:400});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;
+scene.add(sun);scene.add(sun.target);
+const alarmLight=new T.PointLight(0xff2a1a,0,40,2);alarmLight.position.copy(V(15,4.5,20));scene.add(alarmLight);
+scene.fog=new T.Fog(0xe8dcc4,160,700);
+const pmrem=new T.PMREMGenerator(R);const envScene=new T.Scene();
+const envGeo=new T.SphereGeometry(50,32,16);envGeo.setAttribute('color',new T.BufferAttribute(new Float32Array(envGeo.attributes.position.count*3),3));
+envScene.add(new T.Mesh(envGeo,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide})));
+let envRT=null;
+function paintEnv(){const p=envGeo.attributes.position,c=envGeo.attributes.color,t=new T.Color();for(let i=0;i<p.count;i++){const y=p.getY(i)/50;if(y>=0)t.copy(skyU.hor.value).lerp(skyU.top.value,Math.sqrt(y));else t.copy(skyU.hor.value).multiplyScalar(.55);c.setXYZ(i,t.r,t.g,t.b);}c.needsUpdate=true;}
+function bakeEnv(){paintEnv();if(envRT)envRT.dispose();envRT=pmrem.fromScene(envScene,.02);scene.environment=envRT.texture;}
+const lerpC=(a,b,t)=>new T.Color(a).lerp(new T.Color(b),t);
+function setSun(h){const a=(h-6)/12*PI,el=Math.sin(a);const dir=new T.Vector3(Math.cos(a),el*1.45+.05,.5*el+.12).normalize();
+ sun.position.copy(dir).multiplyScalar(160);const t=Math.min(Math.max((dir.y-.05)/.5,0),1);
+ sun.color.copy(lerpC(0xffa25e,0xfff4e2,t));sun.intensity=.5+1.7*t;hemi.intensity=.2+.2*t;
+ skyU.top.value.copy(lerpC(0x5d7fa8,0x3f7fc9,t));skyU.hor.value.copy(lerpC(0xf2c497,0xe9e1cf,t));skyU.sunC.value.copy(lerpC(0xffb070,0xfff2d8,t));skyU.sunDir.value.copy(dir);
+ scene.fog.color.copy(skyU.hor.value);const hh=Math.floor(h),mm=Math.round((h-hh)*60);document.getElementById('hour').textContent=hh+':'+String(mm).padStart(2,'0');}
+setSun(10);bakeEnv();
+
+/* ---------- views ---------- */
+const VIEWS={
+ overview:{p:[62,40,82],t:[15,2,20],show:{walls:1,roof:1}},
+ street:{p:[30,2.2,57],t:[15,4,38],show:{walls:1,roof:1}},
+ inside:{p:[2.5,3.2,31],t:[13,3.6,4],show:{walls:1,roof:1}},
+ sprk:{p:[-14,22,52],t:[15,4,18],show:{walls:0,roof:0,truss:1,sprk:1}},
+ alarm:{p:[44,24,-14],t:[15,3,20],show:{walls:0,roof:0,alarm:1}},
+ egress:{p:[15.2,92,20.6],t:[15.2,0,20.5],show:{walls:1,roof:0,life:1}},
+ pumps:{p:[18,3.0,47.5],t:[12.3,1.2,41.2],show:{walls:1,roof:1,sprk:1}},
+};
+let tween=null;
+function go(k){const v=VIEWS[k];document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===k));
+ Object.entries(v.show).forEach(([g,on])=>setG(g,!!on));
+ tween={t0:performance.now(),d:matchMedia('(prefers-reduced-motion: reduce)').matches?1:1300,p0:cam.position.clone(),q0:ctl.target.clone(),p1:V(...v.p),q1:V(...v.t)};}
+document.getElementById('views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v);});
+
+/* ---------- toggles ---------- */
+const state={walls:1,roof:1,truss:1,sprk:1,alarm:1,life:1,nb:1,labels:1,spin:0};
+function applyVis(){for(const k of ['walls','roof','truss','sprk','alarm','life','nb','labels'])G[k].visible=!!state[k];
+ ctl.autoRotate=!!state.spin;ctl.autoRotateSpeed=.6;
+ document.querySelectorAll('#tg button').forEach(b=>b.setAttribute('aria-pressed',state[b.dataset.g]?'true':'false'));}
+function setG(g,on){state[g]=on?1:0;applyVis();}
+document.getElementById('tg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setG(b.dataset.g,!state[b.dataset.g]);});
+let alarmOn=false;const ab=document.getElementById('alarm');
+ab.addEventListener('click',()=>{alarmOn=!alarmOn;ab.setAttribute('aria-pressed',alarmOn);ab.textContent=alarmOn?'إيقاف محاكاة الإنذار':'محاكاة إنذار الحريق';if(alarmOn){setG('alarm',1);setG('life',1);}});
+const sl=document.getElementById('sun');sl.addEventListener('input',()=>setSun(+sl.value));sl.addEventListener('change',bakeEnv);
+const pb=document.getElementById('pbtn'),panel=document.getElementById('panel');pb.addEventListener('click',()=>{const o=panel.classList.toggle('open');pb.setAttribute('aria-expanded',o);});
+applyVis();
+
+/* ---------- loop ---------- */
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+cam.position.copy(V(...VIEWS.overview.p));ctl.target.copy(V(...VIEWS.overview.t));
+const tmp=new T.Vector3();
+function frame(now){
+ if(tween){const k=Math.min((now-tween.t0)/tween.d,1),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;cam.position.lerpVectors(tween.p0,tween.p1,e);ctl.target.lerpVectors(tween.q0,tween.q1,e);if(k>=1)tween=null;}
+ const blink=alarmOn?(Math.sin(now/90)>0?1:0):0;
+ M.strobe.emissiveIntensity=alarmOn?.2+2.5*blink:.15;alarmLight.intensity=alarmOn?1.6*blink:0;
+ chev.forEach((c,i)=>{c.material.emissiveIntensity=alarmOn?.3+1.6*Math.max(0,Math.sin(now/200-i*.6)):.5;});
+ ctl.update();sky.position.copy(cam.position);R.render(scene,cam);
+ const W2=innerWidth,H2=innerHeight;
+ for(const l of labels){if(!state.labels){l.d.style.display='none';continue;}
+  tmp.copy(l.p).project(cam);const vis=tmp.z<1&&Math.abs(tmp.x)<1.05&&Math.abs(tmp.y)<1.05;l.d.style.display=vis?'block':'none';
+  if(vis){l.d.style.left=((tmp.x+1)/2*W2).toFixed(1)+'px';l.d.style.top=((1-tmp.y)/2*H2).toFixed(1)+'px';}}
+ requestAnimationFrame(frame);}
+requestAnimationFrame(t=>{frame(t);document.getElementById('load').classList.add('gone');});
+}
+</script>
+</body>
+</html>
